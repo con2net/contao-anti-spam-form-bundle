@@ -36,7 +36,7 @@ $GLOBALS['TL_LANG']['tl_form']['c2n_block_spam'] = [
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_abuse_email'] = [
     'Abuse-E-Mail-Adresse',
-    'Wird nur genutzt, wenn "SPAM-Nachrichten nicht senden" NICHT aktiviert ist. Ist dieses Feld ausgefüllt, gehen als SPAM markierte Formular-Benachrichtigungen (auch über das NotificationCenter) ausschließlich an diese Adresse statt an die konfigurierten Empfänger. Leer lassen für das bisherige Verhalten.'
+    'Wird nur genutzt, wenn "SPAM-Nachrichten nicht senden" NICHT aktiviert ist. Ist dieses Feld ausgefüllt, gehen als SPAM markierte Formular-Mails ausschließlich an diese Adresse statt an die konfigurierten Empfänger. Das gilt für die Contao-Formularmail ("Per E-Mail versenden") und für Benachrichtigungen über das NotificationCenter. Der ursprüngliche Empfänger steht im Betreff, eine Kopie an den Absender entfällt. Leer lassen für das bisherige Verhalten.'
 ];
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'] = [
@@ -46,7 +46,7 @@ $GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'] = [
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_enable_ip_blacklist'] = [
     'IP-Blacklist Check aktivieren',
-    'Prüft die IP-Adresse und E-Mail des Absenders gegen StopForumSpam.com. Bekannte SPAM-IPs und E-Mail-Adressen werden automatisch blockiert. Die Prüfung erfolgt VOR allen anderen Checks und nutzt ein 24h-Caching. Whitelist-IPs können in der config.yml definiert werden.'
+    'Prüft die IP-Adresse und E-Mail des Absenders gegen StopForumSpam.com. Bekannte SPAM-IPs und E-Mail-Adressen werden automatisch blockiert. Die Prüfung erfolgt VOR allen anderen Checks und nutzt ein 24h-Caching. Whitelist-IPs können in der config/config.yaml definiert werden.'
 ];
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_debug'] = [

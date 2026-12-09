@@ -28,5 +28,5 @@ $GLOBALS['TL_LANG']['FFL']['c2n_honeypot_checkbox'] = [
 
 $GLOBALS['TL_LANG']['FFL']['c2n_altcha'] = [
     'ALTCHA Anti-SPAM Widget',
-    'Modernes, barrierefreies Captcha-System ohne externe Tracking-Dienste. WICHTIG: "ALTCHA Captcha aktivieren" muss im Formular aktiviert sein! Konfiguration erfolgt in der config.yml.'
+    'Modernes, barrierefreies Captcha-System ohne externe Tracking-Dienste. Das Feld prüft sich selbst, eine weitere Einstellung im Formular ist nicht nötig. Schwierigkeit und Algorithmus lassen sich optional in der config/config.yaml anpassen.'
 ];

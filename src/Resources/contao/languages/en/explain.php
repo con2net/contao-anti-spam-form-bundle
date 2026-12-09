@@ -82,9 +82,10 @@ $GLOBALS['TL_LANG']['XPL']['c2n_block_spam'] = [
 
         <strong>Abuse e-mail (only effective if this checkbox is NOT enabled):</strong><br>
         SPAM is still only marked (see SPAM marker), but all
-        notifications - including via NotificationCenter - are then sent
-        exclusively to this abuse address instead of the originally configured
-        recipients. This way your regular recipients no longer see SPAM mails,
+        form mails - the Contao form mail ("Send via e-mail") as well as
+        NotificationCenter notifications - are then sent exclusively to this
+        abuse address instead of the originally configured recipients. The
+        original recipient is added to the subject, no copy is sent to the sender. This way your regular recipients no longer see SPAM mails,
         without the submission being lost completely.<br><br>
 
         <strong>Important:</strong><br>

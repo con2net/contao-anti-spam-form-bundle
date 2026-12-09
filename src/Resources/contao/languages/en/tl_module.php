@@ -47,7 +47,7 @@ $GLOBALS['TL_LANG']['tl_module']['c2n_enable_altcha'] = [
 
 $GLOBALS['TL_LANG']['tl_module']['c2n_enable_ip_blacklist'] = [
     'Enable IP blacklist check',
-    'Checks the sender\'s IP address and e-mail against StopForumSpam.com. Both are transmitted to this external service (mind your privacy policy). The check runs only after all local checks and uses 24h caching. If the service is unreachable, the registration is not blocked. Whitelist IPs can be defined in config.yml.'
+    'Checks the sender\'s IP address and e-mail against StopForumSpam.com. Both are transmitted to this external service (mind your privacy policy). The check runs only after all local checks and uses 24h caching. If the service is unreachable, the registration is not blocked. Whitelist IPs can be defined in config/config.yaml.'
 ];
 
 $GLOBALS['TL_LANG']['tl_module']['c2n_debug'] = [

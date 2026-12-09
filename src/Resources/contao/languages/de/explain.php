@@ -82,8 +82,10 @@ $GLOBALS['TL_LANG']['XPL']['c2n_block_spam'] = [
 
         <strong>Abuse-E-Mail (nur wirksam wenn dieser Haken NICHT gesetzt ist):</strong><br>
         SPAM wird weiterhin nur markiert (siehe SPAM-Markierung), aber alle
-        Benachrichtigungen - auch über das NotificationCenter - gehen dann ausschließlich
+        Formular-Mails - die Contao-Formularmail ("Per E-Mail versenden") ebenso wie
+        Benachrichtigungen über das NotificationCenter - gehen dann ausschließlich
         an diese Abuse-Adresse statt an die ursprünglich konfigurierten Empfänger.
+        Der ursprüngliche Empfänger steht im Betreff, eine Kopie an den Absender entfällt.
         So sehen Ihre regulären Empfänger keine SPAM-Mails mehr, ohne dass die
         Einsendung komplett verloren geht.<br><br>
 

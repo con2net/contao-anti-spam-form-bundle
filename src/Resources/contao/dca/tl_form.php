@@ -18,7 +18,7 @@ PaletteManipulator::create()
 // Sub-Palette wenn Anti-SPAM aktiviert
 $GLOBALS['TL_DCA']['tl_form']['palettes']['__selector__'][] = 'c2n_enable_antispam';
 $GLOBALS['TL_DCA']['tl_form']['subpalettes']['c2n_enable_antispam'] =
-    'c2n_min_submit_time,c2n_max_submit_time,c2n_spam_prefix,c2n_block_spam,c2n_abuse_email,c2n_enable_altcha,c2n_enable_ip_blacklist,c2n_debug';
+    'c2n_min_submit_time,c2n_max_submit_time,c2n_spam_prefix,c2n_block_spam,c2n_abuse_email,c2n_enable_ip_blacklist,c2n_debug';
 
 // ===== Palette für Content-Analyse =====
 PaletteManipulator::create()
@@ -158,6 +158,7 @@ $GLOBALS['TL_DCA']['tl_form']['fields']['c2n_abuse_email'] = [
     'sql' => "varchar(255) NOT NULL default ''"
 ];
 
+// No longer in the palette (the ALTCHA form field works on its own), column kept for existing data
 $GLOBALS['TL_DCA']['tl_form']['fields']['c2n_enable_altcha'] = [
     'label' => &$GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'],
     'exclude' => true,

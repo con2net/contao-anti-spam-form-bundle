@@ -36,7 +36,7 @@ $GLOBALS['TL_LANG']['tl_form']['c2n_block_spam'] = [
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_abuse_email'] = [
     'Abuse e-mail address',
-    'Only used if "Do not send SPAM messages" is NOT enabled. If this field is filled in, form notifications flagged as SPAM (including via NotificationCenter) are sent exclusively to this address instead of the configured recipients. Leave empty to keep the previous behaviour.'
+    'Only used if "Do not send SPAM messages" is NOT enabled. If this field is filled in, form mails flagged as SPAM are sent exclusively to this address instead of the configured recipients. This applies to the Contao form mail ("Send via e-mail") and to NotificationCenter notifications. The original recipient is added to the subject, no copy is sent to the sender. Leave empty to keep the previous behaviour.'
 ];
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'] = [
@@ -46,7 +46,7 @@ $GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'] = [
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_enable_ip_blacklist'] = [
     'Enable IP blacklist check',
-    'Checks the sender\'s IP address and e-mail against StopForumSpam.com. Known SPAM IPs and e-mail addresses are blocked automatically. This check runs BEFORE all other checks and uses 24h caching. Whitelist IPs can be defined in config.yml.'
+    'Checks the sender\'s IP address and e-mail against StopForumSpam.com. Known SPAM IPs and e-mail addresses are blocked automatically. This check runs BEFORE all other checks and uses 24h caching. Whitelist IPs can be defined in config/config.yaml.'
 ];
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_debug'] = [
