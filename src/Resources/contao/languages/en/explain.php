@@ -85,7 +85,8 @@ $GLOBALS['TL_LANG']['XPL']['c2n_block_spam'] = [
         form mails - the Contao form mail ("Send via e-mail") as well as
         NotificationCenter notifications - are then sent exclusively to this
         abuse address instead of the originally configured recipients. The
-        original recipient is added to the subject, no copy is sent to the sender. This way your regular recipients no longer see SPAM mails,
+        original recipient is added to the subject, no copy is sent to the
+        sender. This way your regular recipients no longer see SPAM mails,
         without the submission being lost completely.<br><br>
 
         <strong>Important:</strong><br>
