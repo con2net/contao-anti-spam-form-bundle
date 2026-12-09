@@ -4,6 +4,53 @@ All notable changes to this project will be documented in this file.
 
 ---
 
+## [1.3.3] - 2026-12-10
+
+### Added
+- **Own registration module types**: front-end modules of your own that extend the
+  registration module (`registration` or `registrationNotificationCenter`) can be protected
+  via `contao_anti_spam_form.registration.additional_module_types` (type: base type) in the
+  Contao configuration. Without an entry only the two built-in types are protected, as before.
+  An invalid entry stops `cache:clear` with an error message.
+
+### Changed
+- **Block reason in the system log without debug mode**: a blocked or marked submission now
+  logs the failed check (e.g. `Submitted too fast: 3 seconds (min: 5)`, content-analysis score
+  and reasons, honeypot, StopForumSpam) together with the form or module ID. No IP address,
+  e-mail address or content is logged. On Contao 4.13 the early block (blocking enabled) now
+  names the form and the reason too. Registration: StopForumSpam reasons no longer contain the
+  IP or e-mail address (also in the debug log and the report mail, which still lists the
+  data separately).
+- **Clearer field type names**: "ALTCHA (Anti-SPAM c2n)", "Honeypot Text (Anti-SPAM c2n)",
+  "Honeypot Textarea (Anti-SPAM c2n)" and "Honeypot Checkbox (Anti-SPAM c2n)", so the ALTCHA
+  field can no longer be mixed up with Contao's own "ALTCHA Antispam" field (since Contao
+  5.4). English labels added. The field types themselves are unchanged.
+- **Form setting "ALTCHA Captcha aktivieren" removed from the form settings**: it had no
+  effect, the ALTCHA field validates itself. The database column is kept. The setting in
+  registration modules is unchanged.
+- **Help texts**: the abuse address covers both mail paths, and the configuration hints name
+  `config/config.yaml` or an existing `config/config.yml` (Contao reads only one of them,
+  `config.yaml` takes precedence).
+
+### Fixed
+- **Real submissions flagged as spam after the session was lost** (Fix #12): the session
+  timestamp of the time check was set again on submit, so the check measured 0 seconds, and
+  a missing timestamp (expired session, deleted cookies) counted as spam. The timestamp is no
+  longer created on submit, and on load it is renewed if it is older than the maximum submit
+  time; otherwise it counts from the first load until a successful submission. If it is
+  missing, only the time check is skipped; the JavaScript token is still required. The same
+  applies to registration modules, where "Session timestamp missing" was treated as spam until
+  now.
+- **Abuse e-mail address ignored for plain Contao form mails**: the redirect only worked for
+  NotificationCenter. With "Per E-Mail versenden" the spam-marked mail now also goes only to
+  the abuse address, with the original recipient in the subject
+  (`[urspr. Empfänger: ...]`) and without the copy to the sender. Forms that use both paths
+  are redirected on both. With "Eingaben speichern" (form format "E-Mail"), the stored
+  subject contains the prefix, and so does the NotificationCenter token `##form_subject##`.
+  Without an abuse address, or with "SPAM-Nachrichten nicht senden", nothing changes.
+
+---
+
 ## [1.3.2] - 2026-11-05
 
 ### Fixed

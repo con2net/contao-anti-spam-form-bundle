@@ -113,7 +113,7 @@ Ein manuell gesetzter Key hat immer Vorrang vor dem automatisch generierten.
 
 ### Optionale ALTCHA-Konfiguration (config.yml)
 
-Das Bundle funktioniert vollständig **ohne** Einträge in der `config.yml`. Contao liest nur eine dieser Dateien, `config/config.yaml` hat Vorrang: Gibt es schon eine `config/config.yml`, trag die Einstellungen dort ein. Falls du die Schwierigkeit oder den Algorithmus anpassen möchtest:
+Das Bundle funktioniert vollständig **ohne** Einträge in der `config.yml`. Contao liest nur eine Datei, `config/config.yaml` hat Vorrang vor `config/config.yml`: Gibt es schon eine `config/config.yml`, trag die Einstellungen dort ein. Falls du die Schwierigkeit oder den Algorithmus anpassen möchtest:
 
 ```yaml
 # config/config.yml
@@ -217,11 +217,10 @@ Scrolle zur Sektion **"Anti-SPAM Schutz"** und aktiviere die gewünschten Featur
 - **Maximale Absende-Zeit** - Formulare langsamer als X Sek. = SPAM (z.B. 300 Sek. oder 0 für unbegrenzt)
 - **SPAM-Markierung** - Text für `##form_spam_marker##` Variable (z.B. `*** SPAM *** `)
 - **SPAM-Nachrichten nicht senden** - SPAM-E-Mails komplett blockieren (statt nur markieren)
-- **Abuse-E-Mail-Adresse** - Nur wirksam wenn "SPAM-Nachrichten nicht senden" NICHT aktiviert ist: leitet SPAM-markierte Benachrichtigungen an diese Adresse um, statt an die konfigurierten Empfänger (siehe [Empfehlungen / Best Practices](#empfehlungen--best-practices))
+- **Abuse-E-Mail-Adresse** - Nur wirksam wenn "SPAM-Nachrichten nicht senden" NICHT aktiviert ist: leitet SPAM-markierte Mails an diese Adresse um, statt an die konfigurierten Empfänger. Gilt für die Contao-Formularmail ("Per E-Mail versenden") und für das Notification Center (siehe [Empfehlungen / Best Practices](#empfehlungen--best-practices))
 
 #### Erweiterte Features
 
-- **ALTCHA Captcha aktivieren** - Barrierefreies Captcha (benötigt ALTCHA-Formularfeld!)
 - **IP-Blacklist Check aktivieren** - Prüfung gegen StopForumSpam.com
 - **Debug-Modus aktivieren** - Ausführliche Logs (für Troubleshooting/Analyse)
 
@@ -289,9 +288,9 @@ Sucht nach typischen SPAM-Wörtern.
 
 Wähle einen der 3 Honeypot-Typen:
 
-1. **Honeypot (Text)** - Getarntes Textfeld
-2. **Honeypot (Textarea)** - Getarntes Nachrichtenfeld
-3. **Honeypot (Checkbox)** - Getarnte Checkbox
+1. **Honeypot Text (Anti-SPAM c2n)** - Getarntes Textfeld
+2. **Honeypot Textarea (Anti-SPAM c2n)** - Getarntes Nachrichtenfeld
+3. **Honeypot Checkbox (Anti-SPAM c2n)** - Getarnte Checkbox
 
 **Feldname:** Beliebig (z.B. `local_office_address`, `business_role`)
 
@@ -306,9 +305,11 @@ Empfehlenswert sind Feldnamen, die eine gewisse Verlockung auf Bots ausüben. Ni
 
 **Backend → Formulare → [Dein Formular] → Neues Formularfeld**
 
-1. Feldtyp: **ALTCHA Anti-SPAM Widget**
+1. Feldtyp: **ALTCHA (Anti-SPAM c2n)**
 2. Feldname: `captcha` (empfohlen)
-3. Fertig! Das Widget konfiguriert sich automatisch.
+3. Fertig! Das Widget konfiguriert sich automatisch, eine weitere Einstellung im Formular ist nicht nötig.
+
+> **Ab Contao 5.4:** Das Core-Feld "ALTCHA Antispam" ist ein eigenes Feld von Contao und gehört nicht zu dieser Erweiterung.
 
 ### E-Mail-Benachrichtigung
 
@@ -360,6 +361,19 @@ In allen Fällen wird bei SPAM **kein Mitglied angelegt** und keine E-Mail an de
 - **Contao 4.13:** Ist das Registrierungsmodul über ein Inhaltselement vom Typ "Modul" in einen Artikel eingebunden, kann die Contao-Sicherheitsfrage nicht automatisch ausgeblendet werden, dann erscheinen beide Captchas. Setze in diesem Fall im Modul zusätzlich den Haken "Spam-Schutz deaktivieren". Unter Contao 5 ist das nicht nötig.
 - **Bereits registrierte, noch nicht aktivierte E-Mail-Adresse:** Im Modus "Fehlermeldung" wird in diesem Fall still verworfen, weil Contao sonst die Aktivierungsmail erneut verschicken würde.
 
+### Eigene Registrierungsmodule
+
+Geschützt werden automatisch die Modultypen `registration` und `registrationNotificationCenter`. Hat deine Installation ein eigenes Frontend-Modul, das von einem dieser Module erbt (eigene Klasse, eigener Modultyp), trage es in der Contao-Konfiguration ein, zusammen mit dem Typ, von dem es abgeleitet ist:
+
+```yaml
+contao_anti_spam_form:
+  registration:
+    additional_module_types:
+      my_registration: registrationNotificationCenter   # oder: registration
+```
+
+Danach den Cache leeren. Das Modul bekommt die Anti-SPAM-Einstellungen im Backend und wird wie die eingebauten Registrierungsmodule geprüft. Erlaubt sind nur Buchstaben, Ziffern und Unterstriche, ein ungültiger Eintrag bricht `cache:clear` mit einer Fehlermeldung ab. Ohne Eintrag ändert sich nichts.
+
 ---
 
 ## Empfehlungen / Best Practices
@@ -380,8 +394,10 @@ Je nach Anwendungsfall kann ein anderes Verhalten sinnvoller sein:
 |--|----------------------|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | aktiviert | irrelevant           | Einsendung wird komplett blockiert, sichtbare Fehlermeldung für den Absender, nichts wird versendet | Maximale "Ruhe", eine beim Nutzer sichtbare "Blockierungsmeldung" wird akzeptiert                                                                    |
 | deaktiviert | leer                 | SPAM wird markiert (`##form_spam_marker##`) und geht wie gewohnt an die konfigurierten Empfänger    | Standard, wenn du vermeintliche SPAM-Mails als solche kennzeichnen möchtest, und selbst überprüfen/filtern/aussortieren willst                       |
-| deaktiviert | echte, überwachte E-Mail-Adresse | SPAM-markierte Benachrichtigungen gehen nur an diese Adresse statt an die normalen Empfänger        | Manuelle Prüfung von Grenzfällen, ohne die regulären Empfänger zu belasten                                                                           |
+| deaktiviert | echte, überwachte E-Mail-Adresse | SPAM-markierte Mails (Contao-Formularmail und Notification Center) gehen nur an diese Adresse statt an die normalen Empfänger | Manuelle Prüfung von Grenzfällen, ohne die regulären Empfänger zu belasten                                                                           |
 | deaktiviert | bewusst unbeobachtete E-Mail-Adresse ("Silent Drop") | Absender sieht eine normale Erfolgsmeldung, die eigentliche Benachrichtigung verpufft faktisch      | Weder ein sichtbares Block-Signal noch der Verlust echter Anfragen (False Positives) ist gewünscht, aber auch niemand soll mit SPAM behelligt werden |
+
+Bei der Umleitung steht der ursprüngliche Empfänger im Betreff (`[urspr. Empfänger: ...]`), und die Kopie an den Absender entfällt. Ist "Eingaben speichern" aktiv, wird der Betreff mit diesem Präfix gespeichert (Formular-Format "E-Mail").
 
 **Hinweis zum "Silent Drop":** Verwende dafür eine echte, aber bewusst nicht gelesene Mailbox
 statt einer nicht existierenden Adresse — Es besteht sonst die Gefahr dass dadurch unnötige Bounce-Mails, die im schlimmsten Fall auch 
@@ -397,7 +413,7 @@ Reputationsprobleme verursachen könnne, erzeugt werden. Bitte ggf. prüfen, ob 
 
 Hier findest du alle Anti-SPAM Ereignisse:
 
-- **Rot:** SPAM erkannt, Formular blockiert
+- **Rot:** SPAM erkannt, Formular blockiert. Der Grund (z.B. "Submitted too fast", Content-Analyse-Score) steht auch ohne Debug-Modus im Log, ohne IP, E-Mail oder Inhalt.
 - **Normal:** Prüfung erfolgreich, kein SPAM / Informationen
 
 **Debug-Modus aktivieren** für detaillierte Logs:
