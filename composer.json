@@ -2,7 +2,7 @@
   "name": "con2net/contao-anti-spam-form-bundle",
   "type": "contao-bundle",
   "description": "Multi-Layer Anti-SPAM für Contao Formulare und Mitglieder-Registrierung mit ALTCHA, IP-Blacklist und Content-Analyse",
-  "keywords": ["contao", "spam", "protection", "altcha", "captcha", "honeypot", "blacklist", "forms", "registration", "registrierung", "member"],
+  "keywords": ["contao", "spam", "protection", "altcha", "captcha", "honeypot", "blacklist", "forms", "registration", "registrierung", "member", "anti-spam", "antispam", "con2net"],
   "license": "MIT",
   "authors": [
     {
@@ -15,6 +15,9 @@
     "contao/core-bundle": "^4.13 || ^5.3 || ^5.7",
     "symfony/framework-bundle": "^5.4 || ^6.0 || ^7.0",
     "altcha-org/altcha": "^2.1"
+  },
+  "suggest": {
+    "terminal42/notification_center": "Notifications for form and registration mails; spam mails can be redirected to an abuse address (1.x and 2.x supported)"
   },
   "autoload": {
     "psr-4": {
