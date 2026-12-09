@@ -70,8 +70,20 @@ class FormLoadListener
 
         $sessionKey = 'c2n_form_timestamp_' . $formIdInt;
 
+        // Beim Absenden dieses Formulars nie setzen: Ein hier neu angelegter Timestamp
+        // ergäbe in der Zeitprüfung 0 Sekunden (Issue #12, z. B. abgelaufene Session).
+        $postedFormId = $request->request->all()['FORM_SUBMIT'] ?? null;
+
+        if ($postedFormId === $formId) {
+            return $fields;
+        }
+
+        $existingTimestamp = (int) $session->get($sessionKey, 0);
+        $maxSubmitTime = (int) $formModel->c2n_max_submit_time;
+
         // Nur setzen wenn noch nicht vorhanden (bei Page-Reload nicht überschreiben!)
-        if (!$session->has($sessionKey)) {
+        // oder älter als die Maximalzeit, wie im Registrierungspfad
+        if ($existingTimestamp <= 0 || ($maxSubmitTime > 0 && time() - $existingTimestamp > $maxSubmitTime)) {
             $timestamp = time();
             $session->set($sessionKey, $timestamp);
 
@@ -82,8 +94,6 @@ class FormLoadListener
                 );
             }
         } else {
-            $existingTimestamp = $session->get($sessionKey);
-
             if ($formModel->c2n_debug) {
                 $this->loggingHelper->logInfo(
                     sprintf('Anti-SPAM: Using existing SESSION timestamp (%d) for form %d', $existingTimestamp, $formIdInt),
