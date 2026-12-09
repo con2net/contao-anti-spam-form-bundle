@@ -115,13 +115,11 @@ class RegistrationSpamListener
             $session->set(RegistrationMarkupListener::SESSION_KEY_PREFIX . $moduleId, time());
         }
 
-        if ($module->c2n_debug) {
-            $message = sprintf('Anti-SPAM: Registration module "%s" (ID: %d) - SPAM DETECTED: %s', $module->name, $moduleId, $reason);
-        } else {
-            $message = sprintf('Anti-SPAM: Registration module "%s" (ID: %d) - SPAM DETECTED', $module->name, $moduleId);
-        }
-
-        $this->loggingHelper->logError($message, __METHOD__);
+        // The reason contains no IP, e-mail or content, so log it without debug mode as well
+        $this->loggingHelper->logError(
+            sprintf('Anti-SPAM: Registration module "%s" (ID: %d) - SPAM DETECTED: %s', $module->name, $moduleId, $reason),
+            __METHOD__
+        );
 
         if ('error' === $module->c2n_spam_reaction) {
             // Die Prüfung auf eine Folge-Registrierung läuft in compile() vor jedem

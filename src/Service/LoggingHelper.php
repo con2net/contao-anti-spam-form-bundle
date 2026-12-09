@@ -82,12 +82,14 @@ class LoggingHelper
      * @param int $formId ID des Formulars
      * @param bool $debugMode Ob Debug-Modus aktiv ist
      * @param string|null $reason Optional: Detaillierter Grund (nur für Debug)
+     * @param string|null $check Failed check without personal data (IP, e-mail, content), logged without debug mode
      */
     public function logSpamDetected(
         string $formName,
         int $formId,
         bool $debugMode = false,
-        ?string $reason = null
+        ?string $reason = null,
+        ?string $check = null
     ): void
     {
         if ($debugMode && $reason) {
@@ -99,7 +101,7 @@ class LoggingHelper
         } elseif (!$debugMode) {
             // Production: Kurze, saubere Meldung
             $this->logError(
-                sprintf('Form "%s" (ID: %d) - SPAM DETECTED', $formName, $formId),
+                sprintf('Form "%s" (ID: %d) - SPAM DETECTED', $formName, $formId) . ($check ? ': ' . $check : ''),
                 __METHOD__
             );
         }

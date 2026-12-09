@@ -214,13 +214,14 @@ class RegistrationSpamChecker
     {
         try {
             if (null !== $clientIp && '' !== $clientIp && $this->ipBlacklistService->isIpBlacklisted($clientIp)) {
-                return sprintf('IP %s is on StopForumSpam blacklist', $clientIp);
+                // No IP or e-mail in the reason: it is logged without debug mode, the report shows both
+                return 'IP on StopForumSpam blacklist';
             }
 
             $email = $_POST['email'] ?? '';
 
             if (\is_string($email) && '' !== ($email = trim($email)) && $this->ipBlacklistService->isEmailBlacklisted($email)) {
-                return sprintf('E-Mail %s is on StopForumSpam blacklist', $email);
+                return 'E-mail on StopForumSpam blacklist';
             }
         } catch (\Throwable $e) {
             $this->loggingHelper->logError(

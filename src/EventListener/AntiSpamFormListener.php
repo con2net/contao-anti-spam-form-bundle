@@ -142,6 +142,8 @@ class AntiSpamFormListener
                 );
             }
 
+            $this->loggingHelper->logSpamDetected($formName, $formId, $debugMode, null, 'No session');
+
             // SPAM markieren wenn keine Session (Bot-Verhalten)
             $this->markAsSpam(
                 $submittedData,
@@ -165,9 +167,12 @@ class AntiSpamFormListener
         $jsToken = $_POST['page_hash'] ?? null;
 
         if (!$jsToken || !str_starts_with($jsToken, 'js_verified_')) {
-            $this->loggingHelper->logError(
-                'SPAM DETECTED: No valid JavaScript token! Bot without JS execution.',
-                __METHOD__
+            $this->loggingHelper->logSpamDetected(
+                $formName,
+                $formId,
+                $debugMode,
+                'No valid JavaScript token! Bot without JS execution.',
+                'No valid JavaScript token'
             );
 
             $this->markAsSpam(
@@ -213,7 +218,8 @@ class AntiSpamFormListener
                         $formName,
                         $formId,
                         $debugMode,
-                        sprintf('IP %s is on blacklist', $userIp)
+                        sprintf('IP %s is on blacklist', $userIp),
+                        'IP on StopForumSpam blacklist'
                     );
 
                     $honeypotFields = $this->findAllHoneypotFields($fields);
@@ -263,7 +269,8 @@ class AntiSpamFormListener
                             $formName,
                             $formId,
                             $debugMode,
-                            sprintf('E-Mail %s is on blacklist', $email)
+                            sprintf('E-Mail %s is on blacklist', $email),
+                            'E-mail on StopForumSpam blacklist'
                         );
 
                         $honeypotFields = $this->findAllHoneypotFields($fields);
@@ -358,7 +365,8 @@ class AntiSpamFormListener
                         $formName,
                         $formId,
                         $debugMode,
-                        sprintf('Content Analysis Score: %d >= Threshold: %d', $result['score'], $result['threshold'])
+                        sprintf('Content Analysis Score: %d >= Threshold: %d', $result['score'], $result['threshold']),
+                        $this->formatContentAnalysisCheck($result)
                     );
 
                     $this->logger->warning('Content Analysis detected SPAM', [
@@ -443,12 +451,8 @@ class AntiSpamFormListener
                 $spamMarkerTrimmed = trim($spamMarker);
 
                 if ($honeypotValue === $spamMarkerTrimmed || $honeypotValue === '*** SPAM ***') {
-                    $this->loggingHelper->logSpamDetected(
-                        $formName,
-                        $formId,
-                        $debugMode,
-                        sprintf('Honeypot "%s" was filled', $honeypotField)
-                    );
+                    $honeypotFilled = sprintf('Honeypot "%s" was filled', $honeypotField);
+                    $this->loggingHelper->logSpamDetected($formName, $formId, $debugMode, $honeypotFilled, $honeypotFilled);
                     $this->markAsSpam($submittedData, $honeypotField, $spamMarker, $formId);
 
                     if ($blockSpam) {
@@ -475,12 +479,8 @@ class AntiSpamFormListener
 
         // ===== PRÜFUNG 2: MIN-ZEIT CHECK =====
         if ($hasTimestamp && $timeTaken < $minSubmitTime) {
-            $this->loggingHelper->logSpamDetected(
-                $formName,
-                $formId,
-                $debugMode,
-                sprintf('Submitted too fast: %d seconds (min: %d)', $timeTaken, $minSubmitTime)
-            );
+            $tooFast = sprintf('Submitted too fast: %d seconds (min: %d)', $timeTaken, $minSubmitTime);
+            $this->loggingHelper->logSpamDetected($formName, $formId, $debugMode, $tooFast, $tooFast);
 
             $this->markAsSpam(
                 $submittedData,
@@ -506,12 +506,8 @@ class AntiSpamFormListener
 
         // ===== PRÜFUNG 3: MAX-ZEIT CHECK =====
         if ($hasTimestamp && $maxSubmitTime > 0 && $timeTaken > $maxSubmitTime) {
-            $this->loggingHelper->logSpamDetected(
-                $formName,
-                $formId,
-                $debugMode,
-                sprintf('Submitted too slow: %d seconds (max: %d)', $timeTaken, $maxSubmitTime)
-            );
+            $tooSlow = sprintf('Submitted too slow: %d seconds (max: %d)', $timeTaken, $maxSubmitTime);
+            $this->loggingHelper->logSpamDetected($formName, $formId, $debugMode, $tooSlow, $tooSlow);
 
             $this->markAsSpam(
                 $submittedData,
@@ -693,10 +689,10 @@ class AntiSpamFormListener
             return $widget;
         }
 
-        $isSpam = $this->isSubmissionSpamEarly($numericFormId, $formModel);
-        $this->earlySpamVerdicts[$numericFormId] = $isSpam;
+        $spamCheck = $this->getEarlySpamCheck($numericFormId, $formModel);
+        $this->earlySpamVerdicts[$numericFormId] = null !== $spamCheck;
 
-        if (!$isSpam) {
+        if (null === $spamCheck) {
             return $widget;
         }
 
@@ -707,7 +703,13 @@ class AntiSpamFormListener
         $this->resetFormTimer($numericFormId);
 
         $this->loggingHelper->logError(
-            sprintf('SPAM BLOCKED (early, via validateFormField on field "%s")', $widget->name),
+            sprintf(
+                'Form "%s" (ID: %d) - SPAM BLOCKED (early, via validateFormField on field "%s"): %s',
+                $formModel->title ?: 'Form ' . $numericFormId,
+                $numericFormId,
+                $widget->name,
+                $spamCheck
+            ),
             __METHOD__
         );
 
@@ -733,14 +735,14 @@ class AntiSpamFormListener
      * weiter), ein falsch-positives Ergebnis wäre eine echte Regression - beide Pfade
      * müssen daher synchron gehalten und gemeinsam getestet werden.
      */
-    private function isSubmissionSpamEarly(int $formId, FormModel $formModel): bool
+    private function getEarlySpamCheck(int $formId, FormModel $formModel): ?string
     {
         $config = $this->buildAntiSpamConfig($formModel);
 
         $request = $this->requestStack->getCurrentRequest();
 
         if (!$request || !$request->hasSession()) {
-            return true;
+            return 'No session';
         }
 
         $session = $request->getSession();
@@ -750,7 +752,7 @@ class AntiSpamFormListener
         $jsToken = $_POST['page_hash'] ?? null;
 
         if (!$jsToken || !str_starts_with($jsToken, 'js_verified_')) {
-            return true;
+            return 'No valid JavaScript token';
         }
 
         $fields = FormFieldModel::findBy('pid', $formId, ['order' => 'sorting']);
@@ -775,7 +777,7 @@ class AntiSpamFormListener
         if ($config['enableIpBlacklist']) {
             try {
                 if ($this->ipBlacklistService->isIpBlacklisted($this->getUserIp())) {
-                    return true;
+                    return 'IP on StopForumSpam blacklist';
                 }
             } catch (\Exception $e) {
                 $this->loggingHelper->logError(
@@ -795,7 +797,7 @@ class AntiSpamFormListener
             if ($email) {
                 try {
                     if ($this->ipBlacklistService->isEmailBlacklisted($email)) {
-                        return true;
+                        return 'E-mail on StopForumSpam blacklist';
                     }
                 } catch (\Exception $e) {
                     $this->loggingHelper->logError(
@@ -815,7 +817,7 @@ class AntiSpamFormListener
                 );
 
                 if ($result['is_spam']) {
-                    return true;
+                    return $this->formatContentAnalysisCheck($result);
                 }
             } catch (\Exception $e) {
                 $this->loggingHelper->logError(
@@ -832,32 +834,45 @@ class AntiSpamFormListener
         // PRÜFUNG 1: Honeypot
         foreach ($honeypotFieldNames as $honeypotFieldName) {
             if (trim((string) Input::postUnsafeRaw($honeypotFieldName)) !== '') {
-                return true;
+                return sprintf('Honeypot "%s" was filled', $honeypotFieldName);
             }
         }
 
         if ($formLoadTimestamp <= 0) {
-            return false;
+            return null;
         }
 
         $timeTaken = time() - $formLoadTimestamp;
 
         // PRÜFUNG 2: Min-Zeit
         if ($timeTaken < $config['minSubmitTime']) {
-            return true;
+            return sprintf('Submitted too fast: %d seconds (min: %d)', $timeTaken, $config['minSubmitTime']);
         }
 
         // PRÜFUNG 3: Max-Zeit
         if ($config['maxSubmitTime'] > 0 && $timeTaken > $config['maxSubmitTime']) {
-            return true;
+            return sprintf('Submitted too slow: %d seconds (max: %d)', $timeTaken, $config['maxSubmitTime']);
         }
 
-        return false;
+        return null;
+    }
+
+    /**
+     * Content analysis result for the log: score, threshold and rule names (field names only, no content)
+     */
+    private function formatContentAnalysisCheck(array $result): string
+    {
+        return sprintf(
+            'Content analysis score %d >= threshold %d (%s)',
+            $result['score'],
+            $result['threshold'],
+            implode('; ', $result['reasons'])
+        );
     }
 
     /**
      * Lädt die Anti-SPAM-Konfiguration eines Formulars (wird sowohl von __invoke()
-     * als auch von isSubmissionSpamEarly() genutzt, um Drift zwischen beiden zu vermeiden)
+     * als auch von getEarlySpamCheck() genutzt, um Drift zwischen beiden zu vermeiden)
      */
     private function buildAntiSpamConfig(FormModel $formModel): array
     {
@@ -879,7 +894,7 @@ class AntiSpamFormListener
 
     /**
      * Baut die Content-Analyse-Konfiguration aus dem FormModel (wird sowohl von
-     * __invoke() als auch von isSubmissionSpamEarly() genutzt)
+     * __invoke() als auch von getEarlySpamCheck() genutzt)
      */
     private function buildContentAnalysisConfig(FormModel $formModel): array
     {
