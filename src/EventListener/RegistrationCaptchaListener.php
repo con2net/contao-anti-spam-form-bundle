@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Con2net\ContaoAntiSpamFormBundle\EventListener;
 
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsHook;
 use Contao\Model;
 use Contao\ModuleModel;
@@ -23,7 +24,9 @@ use Contao\ModuleModel;
 #[AsHook('isVisibleElement')]
 class RegistrationCaptchaListener
 {
-    private const MODULE_TYPES = ['registration', 'registrationNotificationCenter'];
+    public function __construct(private readonly RegistrationModuleTypes $moduleTypes)
+    {
+    }
 
     /**
      * Läuft für jedes Element, daher zuerst die billigen Prüfungen.
@@ -33,7 +36,7 @@ class RegistrationCaptchaListener
      */
     public function __invoke(Model $element, bool $isVisible): bool
     {
-        if (!$element instanceof ModuleModel || !\in_array($element->type, self::MODULE_TYPES, true)) {
+        if (!$element instanceof ModuleModel || !$this->moduleTypes->isRegistration($element->type)) {
             return $isVisible;
         }
 

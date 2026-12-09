@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Con2net\ContaoAntiSpamFormBundle\EventListener;
 
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Contao\CoreBundle\DataContainer\PaletteManipulator;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsHook;
 use Contao\System;
@@ -16,6 +17,8 @@ use Contao\System;
  * Läuft per loadDataContainer-Hook erst nach allen DCA-Dateien, damit auch die
  * palette "registrationNotificationCenter" (NotificationCenter 2.x) erfasst wird -
  * unser Bundle wird nur nach dem Core geladen, nicht nach dem NotificationCenter.
+ * Dasselbe gilt für eigene Typen (RegistrationModuleTypes), deren Palette oft als Kopie
+ * einer Registrierungs-Palette in einer DCA-Datei der Anwendung entsteht.
  *
  * Die Felder der Content-Analyse verwenden die Texte von tl_form, daher wird dessen
  * Sprachdatei mitgeladen.
@@ -23,7 +26,9 @@ use Contao\System;
 #[AsHook('loadDataContainer')]
 class RegistrationPaletteListener
 {
-    private const PALETTES = ['registration', 'registrationNotificationCenter'];
+    public function __construct(private readonly RegistrationModuleTypes $moduleTypes)
+    {
+    }
 
     public function __invoke(string $table): void
     {
@@ -33,7 +38,7 @@ class RegistrationPaletteListener
 
         System::loadLanguageFile('tl_form');
 
-        foreach (self::PALETTES as $palette) {
+        foreach ($this->moduleTypes->all() as $palette) {
             if (!isset($GLOBALS['TL_DCA']['tl_module']['palettes'][$palette])) {
                 continue;
             }

@@ -6,9 +6,10 @@ declare(strict_types=1);
 /**
  * tl_module DCA - Anti-SPAM Einstellungen für Registrierungs-Module
  *
- * Die Legende wird per loadDataContainer-Hook in die Paletten "registration"
- * und (falls vorhanden) "registrationNotificationCenter" eingefügt, siehe
- * RegistrationPaletteListener.
+ * Die Legende wird per loadDataContainer-Hook in die Paletten "registration",
+ * (falls vorhanden) "registrationNotificationCenter" und eigene Typen aus
+ * contao_anti_spam_form.registration.additional_module_types eingefügt, siehe
+ * RegistrationPaletteListener und RegistrationModuleTypes.
  */
 
 // Sub-Palette wenn Anti-SPAM aktiviert

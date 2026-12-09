@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace Con2net\ContaoAntiSpamFormBundle\EventListener;
 
 use Con2net\ContaoAntiSpamFormBundle\Service\LoggingHelper;
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationReportMailer;
 use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationSpamChecker;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsCallback;
@@ -36,7 +37,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
 #[AsHook('createNewUser', method: 'onCreateNewUser')]
 class RegistrationSpamListener
 {
-    private const MODULE_TYPES = ['registration', 'registrationNotificationCenter'];
     private const UPLOAD_INPUT_TYPES = ['upload', 'fileTree'];
     private const CHECKED_ATTRIBUTE = '_c2n_registration_checked';
 
@@ -45,13 +45,15 @@ class RegistrationSpamListener
     private RegistrationSpamChecker $checker;
     private LoggingHelper $loggingHelper;
     private RegistrationReportMailer $reportMailer;
+    private RegistrationModuleTypes $moduleTypes;
 
     public function __construct(
         RequestStack $requestStack,
         ScopeMatcher $scopeMatcher,
         RegistrationSpamChecker $checker,
         LoggingHelper $loggingHelper,
-        RegistrationReportMailer $reportMailer
+        RegistrationReportMailer $reportMailer,
+        RegistrationModuleTypes $moduleTypes
     )
     {
         $this->requestStack = $requestStack;
@@ -59,6 +61,7 @@ class RegistrationSpamListener
         $this->checker = $checker;
         $this->loggingHelper = $loggingHelper;
         $this->reportMailer = $reportMailer;
+        $this->moduleTypes = $moduleTypes;
     }
 
     /**
@@ -92,7 +95,7 @@ class RegistrationSpamListener
         $moduleId = (int) substr($formSubmit, \strlen(RegistrationMarkupListener::FORM_ID_PREFIX));
         $module = ModuleModel::findByPk($moduleId);
 
-        if (null === $module || !\in_array($module->type, self::MODULE_TYPES, true) || !$module->c2n_enable_antispam) {
+        if (null === $module || !$this->moduleTypes->isRegistration($module->type) || !$module->c2n_enable_antispam) {
             return;
         }
 
@@ -164,11 +167,11 @@ class RegistrationSpamListener
 
     /**
      * Gleiche Bedingung wie die Folge-Registrierung in ModuleRegistration::compile().
-     * Das Modul von NC 2.x erzwingt reg_activate.
+     * Das Modul von NC 2.x (und eigene Typen mit diesem Basistyp) erzwingt reg_activate.
      */
     private function wouldResendActivationMail(ModuleModel $module): bool
     {
-        if (!$module->reg_activate && 'registrationNotificationCenter' !== $module->type) {
+        if (!$module->reg_activate && !$this->moduleTypes->isNotificationCenter($module->type)) {
             return false;
         }
 

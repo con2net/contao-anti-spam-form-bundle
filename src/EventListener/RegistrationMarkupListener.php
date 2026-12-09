@@ -7,6 +7,7 @@ namespace Con2net\ContaoAntiSpamFormBundle\EventListener;
 
 use Con2net\ContaoAntiSpamFormBundle\Service\AssetLoader;
 use Con2net\ContaoAntiSpamFormBundle\Service\LoggingHelper;
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Con2net\ContaoAntiSpamFormBundle\Widget\AltchaFormField;
 use Con2net\ContaoAntiSpamFormBundle\Widget\HoneypotField;
 use Contao\CoreBundle\DependencyInjection\Attribute\AsHook;
@@ -37,17 +38,17 @@ class RegistrationMarkupListener
     public const HONEYPOT_FIELD = 'c2n_homepage';
     public const ALTCHA_FIELD = 'c2n_altcha';
 
-    private const MODULE_TYPES = ['registration', 'registrationNotificationCenter'];
-
     private RequestStack $requestStack;
     private LoggingHelper $loggingHelper;
     private AssetLoader $assetLoader;
+    private RegistrationModuleTypes $moduleTypes;
 
-    public function __construct(RequestStack $requestStack, LoggingHelper $loggingHelper, AssetLoader $assetLoader)
+    public function __construct(RequestStack $requestStack, LoggingHelper $loggingHelper, AssetLoader $assetLoader, RegistrationModuleTypes $moduleTypes)
     {
         $this->requestStack = $requestStack;
         $this->loggingHelper = $loggingHelper;
         $this->assetLoader = $assetLoader;
+        $this->moduleTypes = $moduleTypes;
     }
 
     public function __invoke(string $buffer, ?string $templateName, Template $template): string
@@ -64,7 +65,7 @@ class RegistrationMarkupListener
         // ausstehend). Neue Spalten sind dann null und gelten als "nicht geschützt".
         $module = ModuleModel::findByPk($moduleId);
 
-        if (null === $module || !\in_array($module->type, self::MODULE_TYPES, true) || !$module->c2n_enable_antispam) {
+        if (null === $module || !$this->moduleTypes->isRegistration($module->type) || !$module->c2n_enable_antispam) {
             return $buffer;
         }
 

@@ -68,12 +68,18 @@ services:
       $assetLoader: '@con2net.antispam.asset_loader'
     autowire: false
 
+  # Registrierungs-Modultypen (eingebaute + contao_anti_spam_form.registration.additional_module_types)
+  Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes:
+    arguments:
+      $types: '%con2net.antispam.registration.module_types%'
+
   # Registration Markup Listener
   Con2net\ContaoAntiSpamFormBundle\EventListener\RegistrationMarkupListener:
     arguments:
       $requestStack: '@request_stack'
       $loggingHelper: '@con2net.antispam.logging_helper'
       $assetLoader: '@con2net.antispam.asset_loader'
+      $moduleTypes: '@Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes'
     autowire: false
 
   # Registration Spam Checker
@@ -100,6 +106,7 @@ services:
       $checker: '@Con2net\ContaoAntiSpamFormBundle\Service\RegistrationSpamChecker'
       $loggingHelper: '@con2net.antispam.logging_helper'
       $reportMailer: '@Con2net\ContaoAntiSpamFormBundle\Service\RegistrationReportMailer'
+      $moduleTypes: '@Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes'
     autowire: false
 
   # Anti-SPAM Listener

@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Con2net\ContaoAntiSpamFormBundle\DependencyInjection;
 
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 
@@ -70,6 +71,32 @@ class Configuration implements ConfigurationInterface
             ->prototype('scalar')->end()
             ->defaultValue([])
             ->info('IP addresses that will never be blocked (supports CIDR notation like 192.168.1.0/24)')
+            ->end()
+            ->end()
+            ->end()
+
+            ->arrayNode('registration')
+            ->addDefaultsIfNotSet()
+            ->children()
+            ->arrayNode('additional_module_types')
+            ->info('Own front-end module types that extend a registration module, as type: base type (registration or registrationNotificationCenter). Without entries only the two built-in types are protected.')
+            ->example(['my_registration' => 'registrationNotificationCenter'])
+            ->useAttributeAsKey('type')
+            ->normalizeKeys(false)
+            ->scalarPrototype()
+            ->validate()
+            ->ifNotInArray(RegistrationModuleTypes::BASE_TYPES)
+            ->thenInvalid('Invalid base type %s. Allowed: registration, registrationNotificationCenter')
+            ->end()
+            ->end()
+            ->validate()
+            ->ifTrue(static fn (array $types): bool => [] !== array_filter(
+                array_keys($types),
+                static fn ($type): bool => !\is_string($type) || 1 !== preg_match('/^[A-Za-z0-9_]{1,64}$/D', $type) || \in_array($type, RegistrationModuleTypes::BASE_TYPES, true)
+            ))
+            ->thenInvalid('Invalid module type in %s: only letters, digits and underscores, and not one of the built-in types.')
+            ->end()
+            ->defaultValue([])
             ->end()
             ->end()
             ->end()

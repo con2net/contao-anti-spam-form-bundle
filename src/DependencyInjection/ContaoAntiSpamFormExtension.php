@@ -6,6 +6,7 @@ declare(strict_types=1);
 namespace Con2net\ContaoAntiSpamFormBundle\DependencyInjection;
 
 use Con2net\ContaoAntiSpamFormBundle\EventListener\Notification\AbuseEmailNcV2Listener;
+use Con2net\ContaoAntiSpamFormBundle\Service\RegistrationModuleTypes;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Extension\Extension;
@@ -30,6 +31,12 @@ class ContaoAntiSpamFormExtension extends Extension
         $container->setParameter('con2net.antispam.ip_blacklist.cache_lifetime', $config['ip_blacklist']['cache_lifetime']);
         $container->setParameter('con2net.antispam.ip_blacklist.api_timeout', $config['ip_blacklist']['api_timeout']);
         $container->setParameter('con2net.antispam.ip_blacklist.whitelist', $config['ip_blacklist']['whitelist']);
+
+        // Registrierungs-Modultypen: die beiden eingebauten plus eigene (Typ => Basistyp)
+        $container->setParameter(
+            'con2net.antispam.registration.module_types',
+            array_merge(array_combine(RegistrationModuleTypes::BASE_TYPES, RegistrationModuleTypes::BASE_TYPES), $config['registration']['additional_module_types'])
+        );
 
         $loader = new YamlFileLoader(
             $container,
