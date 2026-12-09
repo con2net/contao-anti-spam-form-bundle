@@ -14,6 +14,7 @@ use Contao\FormFieldModel;
 use Contao\FormModel;
 use Contao\Input;
 use Contao\Message;
+use Contao\StringUtil;
 use Contao\System;
 use Contao\Widget;
 use Psr\Log\LoggerInterface;
@@ -149,7 +150,7 @@ class AntiSpamFormListener
                 $submittedData,
                 !empty($honeypotFields) ? $honeypotFields[0] : null,
                 $spamMarker,
-                $formId
+                $form
             );
 
             if ($blockSpam) {
@@ -179,7 +180,7 @@ class AntiSpamFormListener
                 $submittedData,
                 !empty($honeypotFields) ? $honeypotFields[0] : null,
                 $spamMarker,
-                $formId
+                $form
             );
 
             if ($blockSpam) {
@@ -227,7 +228,7 @@ class AntiSpamFormListener
                         $submittedData,
                         !empty($honeypotFields) ? $honeypotFields[0] : null,
                         $spamMarker,
-                        $formId
+                        $form
                     );
 
                     if ($blockSpam) {
@@ -278,7 +279,7 @@ class AntiSpamFormListener
                             $submittedData,
                             !empty($honeypotFields) ? $honeypotFields[0] : null,
                             $spamMarker,
-                            $formId
+                            $form
                         );
 
                         if ($blockSpam) {
@@ -381,7 +382,7 @@ class AntiSpamFormListener
                         $submittedData,
                         !empty($honeypotFields) ? $honeypotFields[0] : null,
                         $spamMarker,
-                        $formId
+                        $form
                     );
 
                     if ($blockSpam) {
@@ -453,7 +454,7 @@ class AntiSpamFormListener
                 if ($honeypotValue === $spamMarkerTrimmed || $honeypotValue === '*** SPAM ***') {
                     $honeypotFilled = sprintf('Honeypot "%s" was filled', $honeypotField);
                     $this->loggingHelper->logSpamDetected($formName, $formId, $debugMode, $honeypotFilled, $honeypotFilled);
-                    $this->markAsSpam($submittedData, $honeypotField, $spamMarker, $formId);
+                    $this->markAsSpam($submittedData, $honeypotField, $spamMarker, $form);
 
                     if ($blockSpam) {
                         $this->blockSpam($form, $formId);
@@ -486,7 +487,7 @@ class AntiSpamFormListener
                 $submittedData,
                 !empty($honeypotFields) ? $honeypotFields[0] : null,
                 $spamMarker,
-                $formId
+                $form
             );
 
             if ($blockSpam) {
@@ -513,7 +514,7 @@ class AntiSpamFormListener
                 $submittedData,
                 !empty($honeypotFields) ? $honeypotFields[0] : null,
                 $spamMarker,
-                $formId
+                $form
             );
 
             if ($blockSpam) {
@@ -593,8 +594,10 @@ class AntiSpamFormListener
     /**
      * Markiert Formular als SPAM
      */
-    private function markAsSpam(array &$submittedData, ?string $honeypotField, string $spamMarker, int $formId): void
+    private function markAsSpam(array &$submittedData, ?string $honeypotField, string $spamMarker, Form $form): void
     {
+        $formId = (int) $form->id;
+
         // Honeypot nur befüllen wenn != null
         if ($honeypotField !== null) {
             $submittedData[$honeypotField] = $spamMarker;
@@ -611,7 +614,38 @@ class AntiSpamFormListener
 
         if ($formModel !== null && !$formModel->c2n_block_spam && $formModel->c2n_abuse_email) {
             $GLOBALS['C2N_ABUSE_EMAIL_REDIRECT'] = trim((string) $formModel->c2n_abuse_email);
+
+            if ($form->sendViaEmail) {
+                $this->redirectFormEmail($submittedData, $form, $GLOBALS['C2N_ABUSE_EMAIL_REDIRECT']);
+            }
         }
+    }
+
+    /**
+     * Redirects the plain Contao form mail ("sendViaEmail") to the abuse address. Only the
+     * in-memory form object is changed: Form::processFormData() reads recipient, subject and
+     * "cc" after the prepareFormData hook (4.13, 5.3 and 5.7).
+     */
+    private function redirectFormEmail(array &$submittedData, Form $form, string $abuseEmail): void
+    {
+        $prefix = '[urspr. Empfänger: ' . implode(', ', StringUtil::splitCsv((string) $form->recipient)) . '] ';
+
+        // Format "email" takes the subject from the submitted field and falls back to the form subject
+        if ($form->format === 'email' && !empty($submittedData['subject'])) {
+            $submittedData['subject'] = $prefix . $submittedData['subject'];
+        } else {
+            $form->subject = $prefix . $form->subject;
+        }
+
+        $form->recipient = $abuseEmail;
+
+        // No copy of a spam submission to the address the sender entered
+        unset($submittedData['cc']);
+
+        $this->loggingHelper->logInfo(
+            sprintf('Spam mail of form %d redirected to the abuse e-mail address', (int) $form->id),
+            __METHOD__
+        );
     }
 
     /**
