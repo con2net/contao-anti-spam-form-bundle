@@ -62,8 +62,13 @@ class RegistrationSpamChecker
 
         $timestamp = (int) $session->get(RegistrationMarkupListener::SESSION_KEY_PREFIX . $module->id, 0);
 
+        // Missing timestamp (lost session): the JS token is already valid here, so skip the
+        // time check instead of flagging the registration, as in the form path (#12)
         if ($timestamp <= 0) {
-            return 'Session timestamp missing';
+            $this->loggingHelper->logInfo(
+                sprintf('No timestamp found in session for registration module %d, time check skipped', (int) $module->id),
+                __METHOD__
+            );
         }
 
         $honeypot = $_POST[RegistrationMarkupListener::HONEYPOT_FIELD] ?? '';
@@ -72,16 +77,18 @@ class RegistrationSpamChecker
             return 'Honeypot filled';
         }
 
-        $timeTaken = time() - $timestamp;
-        $minSubmitTime = (int) $module->c2n_min_submit_time;
-        $maxSubmitTime = (int) $module->c2n_max_submit_time;
+        if ($timestamp > 0) {
+            $timeTaken = time() - $timestamp;
+            $minSubmitTime = (int) $module->c2n_min_submit_time;
+            $maxSubmitTime = (int) $module->c2n_max_submit_time;
 
-        if ($timeTaken < $minSubmitTime) {
-            return sprintf('Submitted too fast (%ds < %ds)', $timeTaken, $minSubmitTime);
-        }
+            if ($timeTaken < $minSubmitTime) {
+                return sprintf('Submitted too fast (%ds < %ds)', $timeTaken, $minSubmitTime);
+            }
 
-        if ($maxSubmitTime > 0 && $timeTaken > $maxSubmitTime) {
-            return sprintf('Submitted too slow (%ds > %ds)', $timeTaken, $maxSubmitTime);
+            if ($maxSubmitTime > 0 && $timeTaken > $maxSubmitTime) {
+                return sprintf('Submitted too slow (%ds > %ds)', $timeTaken, $maxSubmitTime);
+            }
         }
 
         if ($module->c2n_enable_altcha) {

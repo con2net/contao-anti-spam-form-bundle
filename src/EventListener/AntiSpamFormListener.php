@@ -407,35 +407,23 @@ class AntiSpamFormListener
         }
 
         // Timestamp aus SESSION holen
-        $formLoadTimestamp = $session->get($sessionKey);
+        $formLoadTimestamp = (int) $session->get($sessionKey, 0);
+        $hasTimestamp = $formLoadTimestamp > 0;
 
-        if (!$formLoadTimestamp) {
-            if ($debugMode) {
-                $this->loggingHelper->logError(
-                    sprintf('No timestamp found in session for form %d', $formId),
-                    __METHOD__
-                );
-            }
-
-            $this->markAsSpam(
-                $submittedData,
-                !empty($honeypotFields) ? $honeypotFields[0] : null,
-                $spamMarker,
-                $formId
+        // Missing timestamp (lost session): the JS token is already valid here, so skip the
+        // time check instead of flagging the submission (#12)
+        if (!$hasTimestamp) {
+            $this->loggingHelper->logInfo(
+                sprintf('No timestamp found in session for form %d, time check skipped', $formId),
+                __METHOD__
             );
-
-            if ($blockSpam) {
-                $this->blockSpam($form, $formId);
-            }
-
-            return;
         }
 
         // Zeit berechnen
         $currentTime = time();
-        $timeTaken = $currentTime - $formLoadTimestamp;
+        $timeTaken = $hasTimestamp ? $currentTime - $formLoadTimestamp : 0;
 
-        if ($debugMode) {
+        if ($debugMode && $hasTimestamp) {
             $this->loggingHelper->logInfo(
                 sprintf('TIME: Form loaded at %d, submitted at %d, took %d seconds (min: %d, max: %d)',
                     $formLoadTimestamp,
@@ -486,7 +474,7 @@ class AntiSpamFormListener
         }
 
         // ===== PRÜFUNG 2: MIN-ZEIT CHECK =====
-        if ($timeTaken < $minSubmitTime) {
+        if ($hasTimestamp && $timeTaken < $minSubmitTime) {
             $this->loggingHelper->logSpamDetected(
                 $formName,
                 $formId,
@@ -517,7 +505,7 @@ class AntiSpamFormListener
         }
 
         // ===== PRÜFUNG 3: MAX-ZEIT CHECK =====
-        if ($maxSubmitTime > 0 && $timeTaken > $maxSubmitTime) {
+        if ($hasTimestamp && $maxSubmitTime > 0 && $timeTaken > $maxSubmitTime) {
             $this->loggingHelper->logSpamDetected(
                 $formName,
                 $formId,
@@ -838,17 +826,18 @@ class AntiSpamFormListener
         }
 
         // Timestamp aus Session
-        $formLoadTimestamp = $session->get($sessionKey);
-
-        if (!$formLoadTimestamp) {
-            return true;
-        }
+        // Without timestamp only the time check is skipped, as in __invoke() (#12)
+        $formLoadTimestamp = (int) $session->get($sessionKey, 0);
 
         // PRÜFUNG 1: Honeypot
         foreach ($honeypotFieldNames as $honeypotFieldName) {
             if (trim((string) Input::postUnsafeRaw($honeypotFieldName)) !== '') {
                 return true;
             }
+        }
+
+        if ($formLoadTimestamp <= 0) {
+            return false;
         }
 
         $timeTaken = time() - $formLoadTimestamp;
