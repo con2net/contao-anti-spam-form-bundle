@@ -46,7 +46,7 @@ $GLOBALS['TL_LANG']['tl_form']['c2n_enable_altcha'] = [
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_enable_ip_blacklist'] = [
     'IP-Blacklist Check aktivieren',
-    'Prüft die IP-Adresse und E-Mail des Absenders gegen StopForumSpam.com. Bekannte SPAM-IPs und E-Mail-Adressen werden automatisch blockiert. Die Prüfung erfolgt VOR allen anderen Checks und nutzt ein 24h-Caching. Whitelist-IPs können in der config/config.yaml definiert werden.'
+    'Prüft die IP-Adresse und E-Mail des Absenders gegen StopForumSpam.com. Bekannte SPAM-IPs und E-Mail-Adressen werden automatisch blockiert. Die Prüfung erfolgt VOR allen anderen Checks und nutzt ein 24h-Caching. Whitelist-IPs können in der Contao-Konfiguration definiert werden (config/config.yaml, oder in einer bereits vorhandenen config/config.yml).'
 ];
 
 $GLOBALS['TL_LANG']['tl_form']['c2n_debug'] = [

@@ -113,7 +113,7 @@ Ein manuell gesetzter Key hat immer Vorrang vor dem automatisch generierten.
 
 ### Optionale ALTCHA-Konfiguration (config.yml)
 
-Das Bundle funktioniert vollständig **ohne** Einträge in der `config.yml`. Falls du die Schwierigkeit oder den Algorithmus anpassen möchtest:
+Das Bundle funktioniert vollständig **ohne** Einträge in der `config.yml`. Contao liest nur eine dieser Dateien, `config/config.yaml` hat Vorrang: Gibt es schon eine `config/config.yml`, trag die Einstellungen dort ein. Falls du die Schwierigkeit oder den Algorithmus anpassen möchtest:
 
 ```yaml
 # config/config.yml

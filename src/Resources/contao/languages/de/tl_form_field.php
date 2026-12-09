@@ -28,5 +28,5 @@ $GLOBALS['TL_LANG']['FFL']['c2n_honeypot_checkbox'] = [
 
 $GLOBALS['TL_LANG']['FFL']['c2n_altcha'] = [
     'ALTCHA (Anti-SPAM c2n)',
-    'ALTCHA-Feld der Anti-SPAM-Erweiterung von con2net, nicht zu verwechseln mit dem Core-Feld "ALTCHA Antispam" neuerer Contao-Versionen. Modernes, barrierefreies Captcha-System ohne externe Tracking-Dienste. Das Feld prüft sich selbst, eine weitere Einstellung im Formular ist nicht nötig. Schwierigkeit und Algorithmus lassen sich optional in der config/config.yaml anpassen.'
+    'ALTCHA-Feld der Anti-SPAM-Erweiterung von con2net, nicht zu verwechseln mit dem Core-Feld "ALTCHA Antispam" neuerer Contao-Versionen. Modernes, barrierefreies Captcha-System ohne externe Tracking-Dienste. Das Feld prüft sich selbst, eine weitere Einstellung im Formular ist nicht nötig. Schwierigkeit und Algorithmus lassen sich optional in der Contao-Konfiguration anpassen (config/config.yaml, oder in einer bereits vorhandenen config/config.yml).'
 ];
